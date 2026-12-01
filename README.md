@@ -1,9 +1,10 @@
 # Alan Fresco — Portfolio v2
 
-A personal portfolio designed as a music library / discography: projects are releases, professional
-experiences are eras, skills are genres and instruments, case studies are tracklists.
+A personal portfolio designed as an interactive 3D bedroom: click the screen to browse my experience, the diplomas for my education, the sheet on the desk for my résumé, and the mailbox to get in touch. Available in French, English and Filipino.
 
-Next.js (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion
+Live: https://alanfresco.vercel.app/
+
+Next.js (App Router) · TypeScript · Tailwind CSS v4 · Three.js
 
 ## Develop
 
