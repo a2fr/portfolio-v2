@@ -19,22 +19,42 @@ npm run lint
 
 ```
 src/
-  app/                    routes: / · /albums · /albums/[slug] · /about
+  app/
+    page.tsx              the only page: the 3D bedroom
+    layout.tsx            fonts, metadata, intro screen, language of the first render
+    api/contact/route.ts  POST endpoint behind the letter box (sends the message with Resend)
+    icon.svg              A² favicon
   components/
-    layout/               shell: sidebar, top bar + search, Now Playing (panel + mobile sheet), nav
-    hero/                 home hero
-    albums/               covers, cards, featured release, tracklist, library grid
-    profile/              artist profile header
-    motion/               MotionConfig (reduced motion) + reveal helpers
+    Intro.tsx             opening screen shown before the room
+    NoteText.tsx          renders a piece of copy, or a dashed "To write" placeholder for drafts
+    room/
+      Bedroom.tsx         the Three.js scene: camera, hotspots, zoom into each view
+      RoomGuide.tsx       newcomer guide and gold labels over the room
+      UbuntuDesktop.tsx   the monitor: desktop, top bar, dock, language flags
+      AppWindow.tsx       project windows opened from the dock (experience)
+      EducationTimeline.tsx  diplomas view
+      ResumePaper.tsx     résumé view and PDF download
+      ContactBox.tsx      letter box contact form
+      *.ts                3D models and textures (desk, chair, piano, window, letter box, ...)
   data/
-    albums.ts             the discography — all project content lives here
-    profile.ts            profile, links, genres
-  types/album.ts          Album model
+    profile.ts            name, role, links, education
+    note.ts               `fact()` / `todo()` helpers for copy
+  i18n/                   languages (fr, en, fil), interface strings, language detection and cookie
+public/
+  cv/                     the résumé PDF and its preview image
+  apps/                   project logos shown in the dock
 ```
 
 ## Editing content
 
-- Add or edit a release in `src/data/albums.ts`; its page is generated at `/albums/<slug>`.
-- Covers are generative placeholders (`cover.variant` + colours). To use final artwork, set
-  `cover.image` to an image path (e.g. `/covers/piloteat.jpg` in `public/`).
-- Resume and email are `null` in `src/data/profile.ts` and render as "coming soon" until set.
+- **Projects (the screen):** edit the `APPS` map in `src/components/room/AppWindow.tsx`. Each project
+  has its stack, links, accent colour and its text in the three languages; logos live in `public/apps/`.
+- **Education (the diplomas):** edit `education` in `src/data/profile.ts`, most recent first.
+- **Résumé (the sheet on the desk):** replace `public/cv/Alan_Fresco_CV.pdf` and regenerate
+  `public/cv/Alan_Fresco_CV.png` from it (the Ghostscript command is in
+  `src/components/room/deskPaper.ts`). The file name is set by `RESUME_PDF` in
+  `src/components/room/ResumePaper.tsx`.
+- **Interface text and translations:** `src/i18n/strings.ts`, one block per language. Content that
+  differs per language is written as `{ en, fr, fil }`.
+- **Contact form (the mailbox):** set `RESEND_API_KEY` and `CONTACT_TO` (optionally `CONTACT_FROM`)
+  in `.env.local` and on Vercel. Without them, messages are only printed to the console in development.
