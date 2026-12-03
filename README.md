@@ -31,13 +31,14 @@ src/
       Bedroom.tsx         the Three.js scene: camera, hotspots, zoom into each view
       RoomGuide.tsx       newcomer guide and gold labels over the room
       UbuntuDesktop.tsx   the monitor: desktop, top bar, dock, language flags
-      AppWindow.tsx       project windows opened from the dock (experience)
+      AppWindow.tsx       experience windows opened from the dock, with their case-study views
       EducationTimeline.tsx  diplomas view
       ResumePaper.tsx     résumé view and PDF download
       ContactBox.tsx      letter box contact form
       *.ts                3D models and textures (desk, chair, piano, window, letter box, ...)
   data/
     profile.ts            name, role, links, education
+    experiences/          one file per dock app: overview text and, optionally, its case study
     note.ts               `fact()` / `todo()` helpers for copy
   i18n/                   languages (fr, en, fil), interface strings, language detection and cookie
 public/
@@ -47,8 +48,10 @@ public/
 
 ## Editing content
 
-- **Projects (the screen):** edit the `APPS` map in `src/components/room/AppWindow.tsx`. Each project
-  has its stack, links, accent colour and its text in the three languages; logos live in `public/apps/`.
+- **Experiences (the screen):** edit the experience's file in `src/data/experiences/`. Each one has
+  its stack, links, accent colour and its text in the three languages; logos live in `public/apps/`.
+  Adding a `caseStudy` to its text gives the window its Architecture, Decisions and Results views
+  (the shape is described in `src/data/experiences/types.ts`; `piloteat.ts` is the example).
 - **Education (the diplomas):** edit `education` in `src/data/profile.ts`, most recent first.
 - **Résumé (the sheet on the desk):** replace `public/cv/Alan_Fresco_CV.pdf` and regenerate
   `public/cv/Alan_Fresco_CV.png` from it (the Ghostscript command is in
