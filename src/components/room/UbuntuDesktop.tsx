@@ -284,20 +284,28 @@ export function UbuntuDesktop({ active, onLeave }: { active: boolean; onLeave: (
         );
       })}
 
-      {/* Phones have no Esc key, and the power button hides in the system menu: a way out at the foot of the dock,
-          where a finger finds it. The 3D display does not draw it, so it stays off screens with a mouse. */}
+      {/* The way out for visitors who know neither Linux nor the Esc shortcut: an arrow at the foot of the dock, its
+          meaning written beside it. With an app open the text makes way for the window (Esc then closes that window),
+          and the arrow stays. The 3D display does not draw it: it fades in with the page. */}
       <button
         type="button"
         onClick={shutDown}
         tabIndex={active ? 0 : -1}
         aria-label={t.backToBedroom}
         title={t.backToBedroom}
-        className="absolute bottom-3 hidden h-11 w-11 items-center justify-center rounded-full bg-white/15 active:bg-white/30 focus-visible:outline-white max-sm:flex [@media(hover:none)]:flex"
+        className="group absolute bottom-3 flex items-center gap-5 rounded-full focus-visible:outline-white"
         style={{ left: (DOCK_PX - 44) / 2 }}
       >
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M19 12H5M11 6l-6 6 6 6" />
-        </svg>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 transition-colors group-hover:bg-white/35 group-active:bg-white/35">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+        </span>
+        {!openApp && (
+          <span className="rounded-full bg-black/45 px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors group-hover:bg-black/65">
+            {t.backToBedroom} <span className="opacity-70 [@media(hover:none)]:hidden">(Esc)</span>
+          </span>
+        )}
       </button>
 
       {openApp && <AppWindow key={openApp} app={openApp} onClose={() => setOpenApp(null)} />}
