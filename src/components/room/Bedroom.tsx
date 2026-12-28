@@ -20,7 +20,7 @@ import { ContactBox } from "./ContactBox";
 import { LANGS, type Lang, getLanguage, setLanguage, subscribeLanguage, useLanguage } from "@/i18n/language";
 import { strings } from "@/i18n/strings";
 import { useDocumentTitle } from "@/i18n/useDocumentTitle";
-import { type GuideLayout, RoomGuide, UsbGuide, guideFits, usbGuideFits } from "./RoomGuide";
+import { type GuideKey, type GuideLayout, RoomGuide, UsbGuide, guideFits, usbGuideFits } from "./RoomGuide";
 
 const ROOM = 4; // floor side, in metres
 const WALL_HEIGHT = 2.8;
@@ -1331,6 +1331,11 @@ export function Bedroom() {
   const inDiplomas = mode === "inside" && focus === "diplomas";
   const enterMailbox = useCallback(() => controlsRef.current?.enter("mailbox"), []);
   const inMailbox = mode === "inside" && focus === "mailbox";
+  // The guide's labels: each opens its object, and the flags' one moves on to the next language.
+  const selectGuide = (key: GuideKey) => {
+    if (key === "flags") setLanguage(FLAG_ORDER[(FLAG_ORDER.indexOf(language) + 1) % FLAG_ORDER.length]);
+    else controlsRef.current?.enter(key);
+  };
   // Laid out, and no room for the guide beside the room: a phone or a tablet.
   const compact = guide !== null && !guideFits(guide);
 
@@ -1338,7 +1343,7 @@ export function Bedroom() {
     <div className="room fixed inset-0 z-40 overflow-hidden">
       <div ref={hostRef} className="absolute inset-0" style={{ cursor: hover ? "pointer" : "default" }} />
 
-      <RoomGuide layout={guide} t={t} visible={mode === "room"} />
+      <RoomGuide layout={guide} t={t} visible={mode === "room"} onSelect={selectGuide} />
 
       {/* Keyboard and screen-reader routes to the same actions as clicking the monitor or the paper. Where the
           guide is drawn they stay out of sight until a keyboard reaches them; on narrow screens they are the hint. */}

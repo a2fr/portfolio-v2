@@ -35,9 +35,20 @@ export function guideFits(layout: GuideLayout | null): boolean {
 
 /**
  * A quiet first-visit guide: thin gold leaders from each thing you can click in the room to a small label in
- * the empty space on the left, saying what it opens.
+ * the empty space on the left, saying what it opens. Clicking a label does the same as clicking its object.
+ * Hidden from keyboards and screen readers, which have their own buttons for the same actions in Bedroom.
  */
-export function RoomGuide({ layout, t, visible }: { layout: GuideLayout | null; t: Strings; visible: boolean }) {
+export function RoomGuide({
+  layout,
+  t,
+  visible,
+  onSelect,
+}: {
+  layout: GuideLayout | null;
+  t: Strings;
+  visible: boolean;
+  onSelect: (key: GuideKey) => void;
+}) {
   if (!layout || !guideFits(layout)) return null;
   const right = layout.roomLeft - MARGIN;
   const width = Math.min(LABEL_WIDTH, right - MARGIN);
@@ -93,15 +104,23 @@ export function RoomGuide({ layout, t, visible }: { layout: GuideLayout | null; 
         })}
       </svg>
       {slots.map(({ key, y }) => (
-        <div
+        <button
           key={key}
-          className="room-guide-label absolute flex items-center rounded-lg px-3.5"
+          type="button"
+          tabIndex={-1}
+          disabled={!visible}
+          // The guide is aria-hidden, so a click must not leave the focus inside it.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => onSelect(key)}
+          className={`room-guide-label absolute flex items-center rounded-lg px-3.5 transition-colors hover:bg-black/70 ${
+            visible ? "pointer-events-auto cursor-pointer" : ""
+          }`}
           style={{ left, top: y - LABEL_HEIGHT / 2, width, height: LABEL_HEIGHT }}
         >
           <span className="text-[11px] font-semibold tracking-[0.18em] uppercase" style={{ color: "var(--guide-gold)" }}>
             {t.guide[key]}
           </span>
-        </div>
+        </button>
       ))}
     </div>
   );
