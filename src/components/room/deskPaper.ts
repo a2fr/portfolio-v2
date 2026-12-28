@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Lang } from "@/i18n/language";
 
 /** Paper and pen are drawn larger than life so they read from the room view, like the keyboard. */
 const SCALE = 1.6;
@@ -6,17 +7,22 @@ const SCALE = 1.6;
 export const PAPER_SIZE = { width: 0.21 * SCALE, height: 0.297 * SCALE };
 
 /**
- * The CV page as an image, rendered from public/cv/Alan_Fresco_CV.pdf. After replacing the PDF, redo it with:
+ * The CV page as an image, one per language of the CV (Filipino gets the English one), each rendered from the
+ * PDF of the same name in public/cv. After replacing a PDF, redo its image, here the French one, with:
  * gs -q -dNOPAUSE -dBATCH -sDEVICE=png16m -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -g2048x2896 -dPDFFitPage \
  *   -sOutputFile=public/cv/Alan_Fresco_CV.png public/cv/Alan_Fresco_CV.pdf
  */
-const PAGE_SRC = "/cv/Alan_Fresco_CV.png";
+const PAGE_SRC: Record<Lang, string> = {
+  fr: "/cv/Alan_Fresco_CV.png",
+  en: "/cv/Alan_Fresco_CV_EN.png",
+  fil: "/cv/Alan_Fresco_CV_EN.png",
+};
 
 /**
  * The CV page. A header and grey lines stand in, readable as a document from across the room, until the
- * real page has loaded and is drawn over them.
+ * real page has loaded and is drawn over them. `show` puts up the page for a language.
  */
-function paperTexture(name: string, onRepaint?: () => void) {
+function paperTexture(name: string, lang: Lang, onRepaint?: () => void) {
   const w = 2048;
   const h = Math.round((w * PAPER_SIZE.height) / PAPER_SIZE.width);
   const canvas = document.createElement("canvas");
@@ -60,25 +66,32 @@ function paperTexture(name: string, onRepaint?: () => void) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
 
-  const page = new Image();
-  page.onload = () => {
-    if (!ctx) return;
-    ctx.drawImage(page, 0, 0, w, h);
-    texture.needsUpdate = true;
-    onRepaint?.();
+  let wanted = "";
+  const show = (next: Lang) => {
+    const src = PAGE_SRC[next];
+    if (src === wanted) return;
+    wanted = src;
+    const page = new Image();
+    page.onload = () => {
+      if (!ctx || src !== wanted) return; // the language changed again while this page was loading
+      ctx.drawImage(page, 0, 0, w, h);
+      texture.needsUpdate = true;
+      onRepaint?.();
+    };
+    page.src = src;
   };
-  page.src = PAGE_SRC;
-  return texture;
+  show(lang);
+  return { texture, show };
 }
 
 /** A sheet lying flat, its top towards -z (the wall). The returned mesh is also the click target. */
-export function buildPaper(name: string, onRepaint?: () => void) {
-  const texture = paperTexture(name, onRepaint);
+export function buildPaper(name: string, lang: Lang, onRepaint?: () => void) {
+  const { texture, show } = paperTexture(name, lang, onRepaint);
   const geometry = new THREE.PlaneGeometry(PAPER_SIZE.width, PAPER_SIZE.height).rotateX(-Math.PI / 2);
   const sheet = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: texture, roughness: 0.95 }));
   sheet.position.y = 0.0006; // just above the desk top
   sheet.receiveShadow = true;
-  return { sheet, texture };
+  return { sheet, texture, show };
 }
 
 /**

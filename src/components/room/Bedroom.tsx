@@ -764,7 +764,7 @@ export function Bedroom() {
     scene.add(piano.group);
 
     // The CV on the empty end of the desk, with a pen beside it.
-    const paper = buildPaper(OWNER_NAME, () => (dirty = true));
+    const paper = buildPaper(OWNER_NAME, getLanguage(), () => (dirty = true));
     paper.texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     paper.sheet.position.x = PAPER_AT.x;
     paper.sheet.position.z = PAPER_AT.z;
@@ -1286,7 +1286,10 @@ export function Bedroom() {
     renderer.domElement.addEventListener("pointermove", onMove);
     renderer.domElement.addEventListener("click", onClick);
     window.addEventListener("keydown", onKey);
-    const stopLanguage = subscribeLanguage(swapFlags);
+    const stopLanguage = subscribeLanguage(() => {
+      swapFlags();
+      paper.show(getLanguage());
+    });
 
     return () => {
       disposed = true;

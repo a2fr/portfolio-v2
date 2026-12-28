@@ -42,7 +42,7 @@ src/
     note.ts               `fact()` / `todo()` helpers for copy
   i18n/                   languages (fr, en, fil), interface strings, language detection and cookie
 public/
-  cv/                     the résumé PDF and its preview image
+  cv/                     the résumé PDFs (French, English) and their preview images
   apps/                   project logos shown in the dock
 ```
 
@@ -53,10 +53,11 @@ public/
   Adding a `caseStudy` to its text gives the window its Architecture, Decisions and Results views
   (the shape is described in `src/data/experiences/types.ts`; `piloteat.ts` is the example).
 - **Education (the diplomas):** edit `education` in `src/data/profile.ts`, most recent first.
-- **Résumé (the sheet on the desk):** replace `public/cv/Alan_Fresco_CV.pdf` and regenerate
-  `public/cv/Alan_Fresco_CV.png` from it (the Ghostscript command is in
-  `src/components/room/deskPaper.ts`). The file name is set by `RESUME_PDF` in
-  `src/components/room/ResumePaper.tsx`.
+- **Résumé (the sheet on the desk):** replace `public/cv/Alan_Fresco_CV.pdf` (French) or
+  `public/cv/Alan_Fresco_CV_EN.pdf` (English, also used for Filipino) and regenerate the `.png` of
+  the same name from it (the Ghostscript command is in `src/components/room/deskPaper.ts`). Which
+  language gets which file is set by `RESUME_PDF` in `src/components/room/ResumePaper.tsx` and
+  `PAGE_SRC` in `deskPaper.ts`.
 - **Interface text and translations:** `src/i18n/strings.ts`, one block per language. Content that
   differs per language is written as `{ en, fr, fil }`.
 - **Contact form (the mailbox):** set `RESEND_API_KEY` and `CONTACT_TO` (optionally `CONTACT_FROM`)

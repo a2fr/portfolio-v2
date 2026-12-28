@@ -1,6 +1,7 @@
 "use client";
 
 import { NoteText } from "@/components/NoteText";
+import { type Lang, getLanguage, useLanguage } from "@/i18n/language";
 import { useT } from "@/i18n/useT";
 import { profile } from "@/data/profile";
 import { resume, type ResumeEntry } from "@/data/resume";
@@ -14,14 +15,22 @@ export const A4_ASPECT = 210 / 297;
  */
 const SHOW_PAGE = false;
 
-/** The CV the USB key on the desk hands over, and the name it is saved under. */
-export const RESUME_PDF = { href: "/cv/Alan_Fresco_CV.pdf", fileName: "Alan_Fresco_CV.pdf" };
+const FRENCH_PDF = { href: "/cv/Alan_Fresco_CV.pdf", fileName: "Alan_Fresco_CV.pdf" };
+const ENGLISH_PDF = { href: "/cv/Alan_Fresco_CV_EN.pdf", fileName: "Alan_Fresco_CV_EN.pdf" };
 
-/** Asks the browser to save the CV PDF on the visitor's computer. */
+/** The CV the USB key on the desk hands over, and the name it is saved under. Filipino gets the English one. */
+export const RESUME_PDF: Record<Lang, { href: string; fileName: string }> = {
+  fr: FRENCH_PDF,
+  en: ENGLISH_PDF,
+  fil: ENGLISH_PDF,
+};
+
+/** Asks the browser to save the CV PDF, in the site's language, on the visitor's computer. */
 export function saveResume() {
+  const pdf = RESUME_PDF[getLanguage()];
   const link = document.createElement("a");
-  link.href = RESUME_PDF.href;
-  link.download = RESUME_PDF.fileName;
+  link.href = pdf.href;
+  link.download = pdf.fileName;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -77,6 +86,7 @@ export function ResumePaper({
   compact?: boolean;
 }) {
   const t = useT();
+  const pdf = RESUME_PDF[useLanguage()];
   return (
     <div
       className={`absolute inset-0 flex items-center justify-center ${SHOW_PAGE ? `bg-ink/10 ${active ? "pointer-events-auto" : ""}` : ""}`}
@@ -131,7 +141,7 @@ export function ResumePaper({
       {/* On a phone the sheet's text is a few pixels tall: the PDF opens in the phone's own viewer, which zooms. */}
       {compact && (
         <a
-          href={RESUME_PDF.href}
+          href={pdf.href}
           target="_blank"
           rel="noreferrer"
           tabIndex={active ? 0 : -1}
@@ -143,8 +153,8 @@ export function ResumePaper({
 
       {/* The same as clicking the USB key, for the keyboard and for screens too narrow to show the key. */}
       <a
-        href={RESUME_PDF.href}
-        download={RESUME_PDF.fileName}
+        href={pdf.href}
+        download={pdf.fileName}
         tabIndex={active && !usbGuide && !compact ? 0 : -1}
         aria-hidden={usbGuide || compact}
         className={`${usbGuide || compact ? "hidden" : ""} ${active ? "pointer-events-auto" : ""} absolute bottom-5 left-5 rounded-full bg-black/30 px-4 py-2 text-sm font-medium text-white/90 backdrop-blur hover:bg-black/45 focus-visible:outline-white`}

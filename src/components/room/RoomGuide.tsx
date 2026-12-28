@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/language";
 import type { Strings } from "@/i18n/strings";
 import { RESUME_PDF } from "./ResumePaper";
 
@@ -119,6 +120,7 @@ export function usbGuideFits(layout: GuideLayout | null): boolean {
 
 /** Over the CV: a gold leader from the USB key to a label that downloads the CV, like clicking the key. */
 export function UsbGuide({ layout, label, visible }: { layout: GuideLayout | null; label: string; visible: boolean }) {
+  const pdf = RESUME_PDF[useLanguage()];
   if (!layout || !usbGuideFits(layout)) return null;
   const { x, y } = layout.usb;
   const start = y - 4; // on the tip of the key's plug
@@ -133,8 +135,8 @@ export function UsbGuide({ layout, label, visible }: { layout: GuideLayout | nul
         <circle cx={x} cy={start} r={2.5} fill="var(--guide-gold)" />
       </svg>
       <a
-        href={RESUME_PDF.href}
-        download={RESUME_PDF.fileName}
+        href={pdf.href}
+        download={pdf.fileName}
         tabIndex={visible ? 0 : -1}
         className={`room-guide-label absolute flex -translate-x-1/2 items-center rounded-lg px-3.5 whitespace-nowrap transition-colors hover:bg-black/70 focus-visible:outline-1 focus-visible:outline-[var(--guide-gold)] ${
           visible ? "pointer-events-auto" : ""
